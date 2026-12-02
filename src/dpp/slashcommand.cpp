@@ -693,7 +693,7 @@ void from_json(const nlohmann::json& j, interaction& i) {
 			/* User caching on, lazy or aggressive - cache or update the member information */
 			guild* g = dpp::find_guild(i.guild_id);
 			if (g) {
-				g->members[i.member.user_id] = i.member;
+				g->members.write([&](auto& members) { members[i.member.user_id] = i.member; });
 			}
 		}
 		/* store the included permissions of this member in the resolved set */
@@ -923,6 +923,9 @@ json interaction_modal_response::to_json_impl(bool with_id) const {
 			json sn;
 			sn["type"] = cot_label;
 			sn["label"] = component.label;
+			if (!component.description.empty()) {
+				sn["description"] = component.description;
+			}
 			j["data"]["components"].push_back(sn);
 
 			sn = component;
